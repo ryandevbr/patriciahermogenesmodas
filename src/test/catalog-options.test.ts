@@ -15,6 +15,7 @@ import {
   listCatalogOptions,
   mergeOptionValues,
   normalizeOptionName,
+  resetCatalogOptionsToDefaults,
 } from "@/services/catalogOptionsService";
 
 describe("Catalog options service (fallback local)", () => {
@@ -29,21 +30,38 @@ describe("Catalog options service (fallback local)", () => {
 
     expect(categories).toEqual(
       expect.arrayContaining([
-        "Anéis",
-        "Colares",
-        "Brincos",
-        "Pulseiras",
-        "Tornozeleiras",
-        "Conjuntos",
+        "Sandálias & Rasteiras",
+        "Saltos & Scarpins",
+        "Tênis Feminino",
+        "Tênis Masculino",
+        "Sapatos & Mocassins",
+        "Botas & Coturnos",
+        "Chinelos & Papetes",
+        "Moda Feminina",
+        "Acessórios & Bolsas",
       ]),
     );
-    expect(materials).toEqual(expect.arrayContaining(["Prata 925", "Semijoia"]));
+    expect(materials).toEqual(
+      expect.arrayContaining([
+        "Couro Legítimo",
+        "Couro Sintético",
+        "Napa",
+        "Camurça",
+        "Verniz",
+        "Nobuck",
+        "Lona / Knit",
+        "Alfaiataria",
+        "Linho",
+        "Algodão",
+        "Jeans",
+      ]),
+    );
   });
 
   it("trims whitespace, blocks empty values, and prevents case-insensitive duplicates", async () => {
     expect(normalizeOptionName("  Aço   Inox  ")).toBe("Aço Inox");
     await expect(addCatalogOption("category", "   ")).rejects.toThrow();
-    await expect(addCatalogOption("category", "anéis")).rejects.toThrow();
+    await expect(addCatalogOption("category", "tênis masculino")).rejects.toThrow();
 
     const added = await addCatalogOption("material", "  Aço Inox ");
     expect(added.name).toBe("Aço Inox");
@@ -52,6 +70,10 @@ describe("Catalog options service (fallback local)", () => {
     await deleteCatalogOption(added.id);
     const afterDelete = await listCatalogOptions();
     expect(afterDelete.some((o) => o.id === added.id)).toBe(false);
+
+    const restored = await resetCatalogOptionsToDefaults("calcados");
+    expect(restored.some((o) => o.type === "category" && o.name === "Tênis Feminino")).toBe(true);
+    expect(restored.some((o) => o.type === "material" && o.name === "Couro Legítimo")).toBe(true);
   });
 
   it("merges and deduplicates option lists case-insensitively", () => {

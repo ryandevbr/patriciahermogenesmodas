@@ -1,24 +1,35 @@
 import { describe, expect, it } from "vitest";
 import {
+  CALCADOS_QUICK_SIZES,
+  NICHE_CATALOG_DEFAULTS,
   QUICK_SIZES,
   STORE_CONFIG,
   applyStoreTheme,
   buildRootThemeCss,
   getMaterialLabel,
   getMaterialLabelPlural,
+  getNicheDisplayLabel,
   getPhysicalStoreMapsUrl,
+  getQuickSizes,
   getWhatsappUrl,
   hasActivePhysicalStore,
+  supportsSizesNiche,
   toggleQuickSize,
 } from "@/config/store.config";
 import { mapProductRow, parseProductSizes, toProductPayload } from "@/lib/supabase";
 
 describe("White-label STORE_CONFIG and product sizes", () => {
-  it("switches Material/Tecido labels dynamically by niche", () => {
+  it("switches Material/Tecido labels and niche metadata dynamically by niche", () => {
     expect(getMaterialLabel("moda")).toBe("Tecido");
     expect(getMaterialLabelPlural("moda")).toBe("Tecidos");
+    expect(getMaterialLabel("calcados")).toBe("Material / Tecido");
+    expect(getMaterialLabelPlural("calcados")).toBe("Materiais / Tecidos");
     expect(getMaterialLabel("acessorios")).toBe("Material");
     expect(getMaterialLabelPlural("acessorios")).toBe("Materiais");
+    expect(getNicheDisplayLabel("calcados")).toBe("Calçados, Moda & Acessórios");
+    expect(supportsSizesNiche("moda")).toBe(true);
+    expect(supportsSizesNiche("calcados")).toBe(true);
+    expect(supportsSizesNiche("acessorios")).toBe(false);
   });
 
   it("generates CSS variables and applies theme onto :root", () => {
@@ -73,7 +84,53 @@ describe("White-label STORE_CONFIG and product sizes", () => {
 
     sizes = toggleQuickSize(sizes, "M");
     expect(sizes).toEqual(["P", "G"]);
-    expect(QUICK_SIZES).toContain("Tamanho Único");
+    expect(toggleQuickSize(["P", "42"], "36", "calcados")).toEqual(["36", "42", "P"]);
+    expect([...QUICK_SIZES]).toEqual([...CALCADOS_QUICK_SIZES]);
+    expect([...getQuickSizes("calcados")]).toEqual([
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "PP",
+      "P",
+      "M",
+      "G",
+      "GG",
+      "Tamanho Único",
+    ]);
+    expect(STORE_CONFIG.niche).toBe("calcados");
+    expect(NICHE_CATALOG_DEFAULTS.calcados.categories).toEqual([
+      "Sandálias & Rasteiras",
+      "Saltos & Scarpins",
+      "Tênis Feminino",
+      "Tênis Masculino",
+      "Sapatos & Mocassins",
+      "Botas & Coturnos",
+      "Chinelos & Papetes",
+      "Moda Feminina",
+      "Acessórios & Bolsas",
+    ]);
+    expect(NICHE_CATALOG_DEFAULTS.calcados.materials).toEqual([
+      "Couro Legítimo",
+      "Couro Sintético",
+      "Napa",
+      "Camurça",
+      "Verniz",
+      "Nobuck",
+      "Lona / Knit",
+      "Alfaiataria",
+      "Linho",
+      "Algodão",
+      "Jeans",
+    ]);
+    expect(hasActivePhysicalStore()).toBe(false);
 
     expect(parseProductSizes([" P ", "M", "P", "", 123])).toEqual(["P", "M"]);
     expect(parseProductSizes(null)).toEqual([]);

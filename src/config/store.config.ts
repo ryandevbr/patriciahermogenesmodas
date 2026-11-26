@@ -1,4 +1,4 @@
-export type StoreNiche = "moda" | "acessorios";
+export type StoreNiche = "moda" | "acessorios" | "calcados";
 
 export interface PhysicalStoreConfig {
   active: boolean;
@@ -42,101 +42,192 @@ export interface StoreConfig {
 
 /**
  * Configuração central White-Label da loja.
- * Altere apenas este arquivo para adaptar nome, nicho ("moda" ou "acessorios"),
+ * Altere apenas este arquivo para adaptar nome, nicho ("moda", "acessorios" ou "calcados"),
  * contatos, loja física, paleta de cores e textos principais.
  */
 export const STORE_CONFIG: StoreConfig = {
-  name: "Minha Loja",
-  niche: "acessorios", // "moda" | "acessorios"
-  whatsapp: "5531999999999",
-  whatsappDisplay: "(31) 99999-9999",
-  instagramHandle: "@minhaloja",
-  instagramUrl: "https://instagram.com/minhaloja",
+  name: "Patrícia Hermógenes Modas",
+  niche: "calcados", // "moda" | "acessorios" | "calcados"
+  whatsapp: "5531988205293",
+  whatsappDisplay: "(31) 98820-5293",
+  instagramHandle: "@patriciahermogenesmodas",
+  instagramUrl: "https://www.instagram.com/patriciahermogenesmodas/",
   physicalStore: {
     active: false,
-    title: "Retirada na Loja Física",
-    address: "Rua Exemplo, 123 — Centro",
-    cityState: "Belo Horizonte - MG",
-    mapsQuery: "Rua Exemplo, 123, Centro, Belo Horizonte - MG",
+    title: "",
+    address: "",
+    cityState: "",
+    mapsQuery: "",
   },
   theme: {
-    primary: "#C91E7C",
-    primaryHover: "#A71665",
-    secondary: "#EAE1EB",
-    background: "#FFFFFF",
-    surface: "#FAF8FB",
-    foreground: "#3D3533",
-    mutedForeground: "#5C514E",
+    primary: "#8B6239",
+    primaryHover: "#734F2D",
+    secondary: "#D6B3AD",
+    background: "#FBF8F7",
+    surface: "#F4ECEA",
+    foreground: "#2C221E",
+    mutedForeground: "#6E5D56",
   },
   hero: {
-    badge: "Curadoria feita com carinho",
-    title: "Invista em você: peças que são a alma do look!",
+    badge: "CALÇADOS FEMININOS E MASCULINOS • MODA & ACESSÓRIOS",
+    title: "Estilo e conforto em cada passo do seu dia.",
     subtitle:
-      "Peças selecionadas para realçar o seu estilo em todos os momentos. Atendimento personalizado e envio para todo o Brasil.",
+      "Calçados femininos e masculinos, roupas e acessórios selecionados com atendimento personalizado pelo WhatsApp e envio para você.",
   },
-  defaultAnnouncement: "Sua primeira compra merece um brilho extra: 10% OFF com PRIMEIRACOMPRA",
-  tagline: "Seu estilo merece esse destaque.",
-  aboutTitle: "Mais que peças, um pouco de você.",
+  defaultAnnouncement:
+    "Novidades em calçados femininos e masculinos, roupas e acessórios • Peça pelo WhatsApp!",
+  tagline: "Calçados femininos e masculinos, moda feminina e acessórios selecionados para você.",
+  aboutTitle: "Estilo e conforto para acompanhar cada passo.",
   aboutText:
-    "Acreditamos que os detalhes revelam quem você é. Nossa curadoria reúne estilo, qualidade e personalidade para acompanhar o seu cotidiano e os seus momentos mais especiais, com atendimento próximo e envio para todo o Brasil.",
+    "Acreditamos que cada detalhe traduz a sua essência. Nossa curadoria reúne calçados femininos e masculinos, roupas femininas e acessórios com qualidade, conforto e atendimento personalizado pelo WhatsApp, em operação 100% online com envio direto para você.",
 };
 
-export const QUICK_SIZES = [
+export const CALCADOS_QUICK_SIZES = [
+  "34",
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42",
+  "43",
+  "44",
   "PP",
   "P",
   "M",
   "G",
   "GG",
-  "G1",
   "Tamanho Único",
-  "36",
-  "38",
-  "40",
-  "42",
-  "44",
 ] as const;
 
+export const MODA_QUICK_SIZES = [
+  "PP",
+  "P",
+  "M",
+  "G",
+  "GG",
+  "Tamanho Único",
+  "34",
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+] as const;
+
+export function getQuickSizes(niche: StoreNiche = STORE_CONFIG.niche): readonly string[] {
+  return niche === "calcados" ? CALCADOS_QUICK_SIZES : MODA_QUICK_SIZES;
+}
+
+export const QUICK_SIZES: readonly string[] = getQuickSizes(STORE_CONFIG.niche);
+
+export const NICHE_CATALOG_DEFAULTS: Record<
+  StoreNiche,
+  { readonly categories: readonly string[]; readonly materials: readonly string[] }
+> = {
+  acessorios: {
+    categories: ["Anéis", "Colares", "Brincos", "Pulseiras", "Tornozeleiras", "Conjuntos"],
+    materials: ["Prata 925", "Semijoia"],
+  },
+  moda: {
+    categories: [
+      "Vestidos",
+      "Conjuntos",
+      "Blusas & Croppeds",
+      "Calças",
+      "Shorts & Saias",
+      "Macaquinhos & Macacões",
+      "Calçados",
+      "Acessórios",
+    ],
+    materials: [
+      "Alfaiataria",
+      "Linho",
+      "Viscolinho",
+      "Algodão",
+      "Crepe",
+      "Canelado",
+      "Jeans",
+      "Tricot",
+      "Couro Sintético",
+      "Semijoia / Bijuteria",
+    ],
+  },
+  calcados: {
+    categories: [
+      "Sandálias & Rasteiras",
+      "Saltos & Scarpins",
+      "Tênis Feminino",
+      "Tênis Masculino",
+      "Sapatos & Mocassins",
+      "Botas & Coturnos",
+      "Chinelos & Papetes",
+      "Moda Feminina",
+      "Acessórios & Bolsas",
+    ],
+    materials: [
+      "Couro Legítimo",
+      "Couro Sintético",
+      "Napa",
+      "Camurça",
+      "Verniz",
+      "Nobuck",
+      "Lona / Knit",
+      "Alfaiataria",
+      "Linho",
+      "Algodão",
+      "Jeans",
+    ],
+  },
+};
+
 export const NICHE_DEFAULT_CATEGORIES: Record<StoreNiche, readonly string[]> = {
-  acessorios: ["Anéis", "Colares", "Brincos", "Pulseiras", "Tornozeleiras", "Conjuntos"],
-  moda: [
-    "Vestidos",
-    "Conjuntos",
-    "Blusas & Croppeds",
-    "Calças",
-    "Shorts & Saias",
-    "Macaquinhos & Macacões",
-    "Tricot & Inverno",
-    "Moda Praia",
-  ],
+  acessorios: NICHE_CATALOG_DEFAULTS.acessorios.categories,
+  moda: NICHE_CATALOG_DEFAULTS.moda.categories,
+  calcados: NICHE_CATALOG_DEFAULTS.calcados.categories,
 };
 
 export const NICHE_DEFAULT_MATERIALS: Record<StoreNiche, readonly string[]> = {
-  acessorios: ["Prata 925", "Semijoia"],
-  moda: [
-    "Alfaiataria",
-    "Linho",
-    "Viscolinho",
-    "Algodão",
-    "Crepe",
-    "Canelado",
-    "Tricot",
-    "Jeans",
-    "Poliamida",
-  ],
+  acessorios: NICHE_CATALOG_DEFAULTS.acessorios.materials,
+  moda: NICHE_CATALOG_DEFAULTS.moda.materials,
+  calcados: NICHE_CATALOG_DEFAULTS.calcados.materials,
 };
 
 export function isFashionNiche(niche: StoreNiche = STORE_CONFIG.niche): boolean {
   return niche === "moda";
 }
 
-export function getMaterialLabel(niche: StoreNiche = STORE_CONFIG.niche): "Tecido" | "Material" {
-  return niche === "moda" ? "Tecido" : "Material";
+export function isFootwearNiche(niche: StoreNiche = STORE_CONFIG.niche): boolean {
+  return niche === "calcados";
+}
+
+export function supportsSizesNiche(niche: StoreNiche = STORE_CONFIG.niche): boolean {
+  return niche === "moda" || niche === "calcados";
+}
+
+export function getNicheDisplayLabel(niche: StoreNiche = STORE_CONFIG.niche): string {
+  if (niche === "calcados") return "Calçados, Moda & Acessórios";
+  if (niche === "moda") return "Moda Feminina";
+  return "Acessórios & Semijoias";
+}
+
+export function getMaterialLabel(
+  niche: StoreNiche = STORE_CONFIG.niche,
+): "Tecido" | "Material / Tecido" | "Material" {
+  if (niche === "moda") return "Tecido";
+  if (niche === "calcados") return "Material / Tecido";
+  return "Material";
 }
 
 export function getMaterialLabelPlural(
   niche: StoreNiche = STORE_CONFIG.niche,
-): "Tecidos" | "Materiais" {
-  return niche === "moda" ? "Tecidos" : "Materiais";
+): "Tecidos" | "Materiais / Tecidos" | "Materiais" {
+  if (niche === "moda") return "Tecidos";
+  if (niche === "calcados") return "Materiais / Tecidos";
+  return "Materiais";
 }
 
 export function getWhatsappUrl(
@@ -203,10 +294,16 @@ export function applyStoreTheme(
   }
 }
 
-export function toggleQuickSize(currentSizes: string[], size: string): string[] {
+export function toggleQuickSize(
+  currentSizes: string[],
+  size: string,
+  niche: StoreNiche = STORE_CONFIG.niche,
+): string[] {
   const exists = currentSizes.includes(size);
   const next = exists ? currentSizes.filter((item) => item !== size) : [...currentSizes, size];
-  const orderIndex = new Map<string, number>(QUICK_SIZES.map((label, index) => [label, index]));
+  const orderIndex = new Map<string, number>(
+    getQuickSizes(niche).map((label, index) => [label, index]),
+  );
   return [...next].sort((a, b) => {
     const idxA = orderIndex.get(a);
     const idxB = orderIndex.get(b);

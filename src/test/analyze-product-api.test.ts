@@ -256,7 +256,11 @@ describe("POST /api/analyze-product multi-provider cascade", () => {
     expect(res.status).toBe(200);
     expect(capturedBody).toContain("Moda Feminina");
     expect(capturedBody).toContain("Vestidos");
+    expect(capturedBody).toContain("Calçados");
+    expect(capturedBody).toContain("Acessórios");
     expect(capturedBody).toContain("Alfaiataria");
+    expect(capturedBody).toContain("Couro Sintético");
+    expect(capturedBody).toContain("Semijoia / Bijuteria");
     expect(capturedBody).toContain("caimento, ocasião de uso e conforto");
 
     const json = (await res.json()) as {
@@ -264,5 +268,62 @@ describe("POST /api/analyze-product multi-provider cascade", () => {
     };
     expect(json.data.category).toBe("Vestidos");
     expect(json.data.material).toBe("Linho");
+  });
+
+  it("adapts prompt and default options for niche 'calcados'", async () => {
+    process.env["GROQ_API_KEY"] = "groq-test";
+
+    let capturedBody = "";
+    const fetchMock = vi.fn().mockImplementation(async (_url: string, init?: RequestInit) => {
+      capturedBody = typeof init?.body === "string" ? init.body : "";
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  name: "Sandália Salto Bloco Napa Nude",
+                  category: "Sandálias & Rasteiras",
+                  material: "Napa",
+                  description:
+                    "Sandália em napa macia com palmilha anatômica acolchoada e salto bloco estável. Perfeita para acompanhar o trabalho, passeios e eventos com conforto prolongado.",
+                  characteristics: [
+                    { label: "Material", value: "Napa macia" },
+                    { label: "Palmilha", value: "Acolchoada confortável" },
+                    { label: "Salto", value: "Salto bloco" },
+                  ],
+                }),
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    });
+    globalThis.fetch = fetchMock;
+
+    const req = new Request("http://localhost/api/analyze-product", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        imageBase64: SAMPLE_BASE64,
+        mimeType: "image/webp",
+        niche: "calcados",
+      }),
+    });
+
+    const res = await handleAnalyzeProductRequest(req);
+    expect(res.status).toBe(200);
+    expect(capturedBody).toContain("Sandálias & Rasteiras");
+    expect(capturedBody).toContain("Tênis Masculino");
+    expect(capturedBody).toContain("Couro Legítimo");
+    expect(capturedBody).toContain("conforto da palmilha");
+    expect(capturedBody).toContain("solado ou salto");
+
+    const json = (await res.json()) as {
+      data: { name: string; category: string; material: string };
+    };
+    expect(json.data.category).toBe("Sandálias & Rasteiras");
+    expect(json.data.material).toBe("Napa");
   });
 });

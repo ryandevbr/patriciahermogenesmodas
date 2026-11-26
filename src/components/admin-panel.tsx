@@ -17,6 +17,7 @@ import {
   Loader2,
   Gift,
   EyeOff,
+  RotateCcw,
   X,
   Save,
 } from "lucide-react";
@@ -41,12 +42,15 @@ import {
   uploadStoreImage,
 } from "@/services/storageService";
 import {
-  QUICK_SIZES,
   STORE_CONFIG,
   getDefaultBannerAlt,
   getMaterialLabel,
   getMaterialLabelPlural,
+  getNicheDisplayLabel,
+  getQuickSizes,
   isFashionNiche,
+  isFootwearNiche,
+  supportsSizesNiche,
   toggleQuickSize,
 } from "@/config/store.config";
 import {
@@ -97,6 +101,7 @@ export function AdminPanel() {
     materialNames,
     addOption,
     removeOption,
+    resetOptions,
   } = useCatalogOptions({ enabled: allowed });
 
   const [tab, setTab] = useState("Produtos");
@@ -126,6 +131,7 @@ export function AdminPanel() {
   const [manageCategoryInput, setManageCategoryInput] = useState("");
   const [manageMaterialInput, setManageMaterialInput] = useState("");
   const [removingOptionId, setRemovingOptionId] = useState<string | null>(null);
+  const [resettingOptions, setResettingOptions] = useState(false);
   const [announcementDraft, setAnnouncementDraft] = useState<StoreAnnouncement>(data.announcement);
   const [promoDraft, setPromoDraft] = useState<StorePromotion>(data.promotion);
   const [profileDraft, setProfileDraft] = useState<AdminProfile>(data.profile);
@@ -134,6 +140,11 @@ export function AdminPanel() {
   const productModalSessionRef = useRef(0);
 
   const isModa = isFashionNiche();
+  const isCalcados = isFootwearNiche();
+  const isAcessorios = STORE_CONFIG.niche === "acessorios";
+  const showSizes = supportsSizesNiche();
+  const quickSizes = getQuickSizes();
+  const nicheLabel = getNicheDisplayLabel();
   const materialLabel = getMaterialLabel();
   const materialLabelLower = materialLabel.toLowerCase();
   const materialLabelPlural = getMaterialLabelPlural();
@@ -414,6 +425,18 @@ export function AdminPanel() {
     }
   };
 
+  const handleResetCatalogOptions = async () => {
+    setResettingOptions(true);
+    try {
+      await resetOptions(STORE_CONFIG.niche);
+      toast.success(`Opções padrão de ${nicheLabel} restauradas!`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao restaurar opções padrão.");
+    } finally {
+      setResettingOptions(false);
+    }
+  };
+
   const newProduct = () => {
     productModalSessionRef.current += 1;
     lastProductFileRef.current = null;
@@ -423,11 +446,11 @@ export function AdminPanel() {
     setInlineOptionType(null);
     setInlineOptionValue("");
     const defaultCategory =
-      !isModa && categoryNames.includes("Brincos")
+      isAcessorios && categoryNames.includes("Brincos")
         ? "Brincos"
         : (categoryNames[0] ?? DEFAULT_CATEGORIES[0] ?? "");
     const defaultMaterial =
-      !isModa && materialNames.includes("Semijoia")
+      isAcessorios && materialNames.includes("Semijoia")
         ? "Semijoia"
         : (materialNames[0] ?? DEFAULT_MATERIALS[0] ?? "");
     setEdit({
@@ -1297,7 +1320,13 @@ export function AdminPanel() {
                         type="text"
                         aria-label="Nova categoria"
                         className="text-base h-10"
-                        placeholder="Ex.: Tornozeleiras"
+                        placeholder={
+                          isCalcados
+                            ? "Ex.: Sandálias & Rasteiras, Tênis Masculino, Bolsas"
+                            : isModa
+                              ? "Ex.: Calçados, Acessórios, Casacos"
+                              : "Ex.: Tornozeleiras"
+                        }
                         value={inlineOptionValue}
                         onChange={(e) => setInlineOptionValue(e.target.value)}
                         onKeyDown={(e) => {
@@ -1371,7 +1400,11 @@ export function AdminPanel() {
                         aria-label={`Novo ${materialLabelLower}`}
                         className="text-base h-10"
                         placeholder={
-                          isModa ? "Ex.: Alfaiataria, Linho, Crepe" : "Ex.: Aço Inox, Ródio Branco"
+                          isCalcados
+                            ? "Ex.: Couro Legítimo, Napa, Camurça, Linho"
+                            : isModa
+                              ? "Ex.: Alfaiataria, Linho, Couro Sintético"
+                              : "Ex.: Aço Inox, Ródio Branco"
                         }
                         value={inlineOptionValue}
                         onChange={(e) => setInlineOptionValue(e.target.value)}
@@ -1423,55 +1456,58 @@ export function AdminPanel() {
                   Gerenciar opções
                 </button>
               </div>
-              <div className="space-y-2.5 rounded-lg border bg-muted/25 p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-foreground">
-                    Tamanhos disponíveis (opcional)
-                  </p>
-                  {edit.sizes.length > 0 && (
-                    <button
-                      type="button"
-                      className="text-[11px] font-medium text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
-                      onClick={() => setEdit({ ...edit, sizes: [] })}
-                    >
-                      Limpar ({edit.sizes.length})
-                    </button>
-                  )}
-                </div>
-                <div
-                  className="flex flex-wrap gap-2"
-                  role="group"
-                  aria-label="Tamanhos disponíveis"
-                >
-                  {QUICK_SIZES.map((size) => {
-                    const selected = edit.sizes.includes(size);
-                    return (
+              {showSizes && (
+                <div className="space-y-2.5 rounded-lg border bg-muted/25 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-foreground">
+                      Tamanhos disponíveis (opcional)
+                    </p>
+                    {edit.sizes.length > 0 && (
                       <button
-                        key={size}
                         type="button"
-                        aria-pressed={selected}
-                        onClick={() =>
-                          setEdit({
-                            ...edit,
-                            sizes: toggleQuickSize(edit.sizes, size),
-                          })
-                        }
-                        className={`min-h-8 min-w-10 rounded-md border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                          selected
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-border bg-background text-foreground hover:border-primary/60 hover:text-primary"
-                        }`}
+                        className="text-[11px] font-medium text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
+                        onClick={() => setEdit({ ...edit, sizes: [] })}
                       >
-                        {size}
+                        Limpar ({edit.sizes.length})
                       </button>
-                    );
-                  })}
+                    )}
+                  </div>
+                  <div
+                    className="flex flex-wrap gap-2"
+                    role="group"
+                    aria-label="Tamanhos disponíveis"
+                  >
+                    {quickSizes.map((size) => {
+                      const selected = edit.sizes.includes(size);
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() =>
+                            setEdit({
+                              ...edit,
+                              sizes: toggleQuickSize(edit.sizes, size),
+                            })
+                          }
+                          className={`min-h-8 min-w-10 rounded-md border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                            selected
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-background text-foreground hover:border-primary/60 hover:text-primary"
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    {isCalcados
+                      ? "Selecione as numerações (34–44) ou tamanhos de vestuário (PP–GG, Tamanho Único) disponíveis para esta peça, ou deixe vazio caso seja um acessório sem tamanho."
+                      : "Selecione os tamanhos disponíveis para esta peça (roupas ou calçados) ou deixe vazio caso seja um item sem tamanho (ex.: acessórios)."}
+                  </p>
                 </div>
-                <p className="text-[11px] text-muted-foreground">
-                  Selecione os tamanhos disponíveis para esta peça ou deixe vazio caso seja um item
-                  sem tamanho (ex.: acessórios).
-                </p>
-              </div>
+              )}
               <div className="flex gap-4 flex-wrap">
                 {(["active", "featured", "in_stock"] as const).map((key, i) => (
                   <label className="flex gap-2 items-center" key={key}>
@@ -1876,6 +1912,30 @@ export function AdminPanel() {
             salvo mesmo se uma opção for excluída.
           </DialogDescription>
           <div className="overflow-y-auto min-h-0 space-y-6 pr-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/35 p-3.5">
+              <div className="space-y-0.5">
+                <p className="text-xs font-medium text-foreground">Padrão do nicho: {nicheLabel}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Restaura as categorias e {materialLabelPluralLower} iniciais configurados para
+                  esta loja.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-9 gap-1.5 text-xs shrink-0"
+                disabled={resettingOptions || savingOption}
+                onClick={() => void handleResetCatalogOptions()}
+              >
+                {resettingOptions ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  <RotateCcw size={13} />
+                )}
+                {resettingOptions ? "Restaurando..." : `Restaurar padrões (${nicheLabel})`}
+              </Button>
+            </div>
             <section className="space-y-3">
               <h3 className="text-xl">Categorias</h3>
               <div className="flex gap-2">

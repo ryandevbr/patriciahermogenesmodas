@@ -185,21 +185,33 @@ insert into public.store_settings (id, announcement_active, announcement_text, a
 values (
   1,
   true,
-  'Sua primeira compra merece um brilho extra: 10% OFF com PRIMEIRACOMPRA',
+  'Novidades em calçados femininos e masculinos, roupas e acessórios • Peça pelo WhatsApp!',
   '#vitrine'
 )
 on conflict (id) do nothing;
 
 insert into public.catalog_options (type, name)
 values
-  ('category', 'Anéis'),
-  ('category', 'Colares'),
-  ('category', 'Brincos'),
-  ('category', 'Pulseiras'),
-  ('category', 'Tornozeleiras'),
-  ('category', 'Conjuntos'),
-  ('material', 'Prata 925'),
-  ('material', 'Semijoia')
+  ('category', 'Sandálias & Rasteiras'),
+  ('category', 'Saltos & Scarpins'),
+  ('category', 'Tênis Feminino'),
+  ('category', 'Tênis Masculino'),
+  ('category', 'Sapatos & Mocassins'),
+  ('category', 'Botas & Coturnos'),
+  ('category', 'Chinelos & Papetes'),
+  ('category', 'Moda Feminina'),
+  ('category', 'Acessórios & Bolsas'),
+  ('material', 'Couro Legítimo'),
+  ('material', 'Couro Sintético'),
+  ('material', 'Napa'),
+  ('material', 'Camurça'),
+  ('material', 'Verniz'),
+  ('material', 'Nobuck'),
+  ('material', 'Lona / Knit'),
+  ('material', 'Alfaiataria'),
+  ('material', 'Linho'),
+  ('material', 'Algodão'),
+  ('material', 'Jeans')
 on conflict do nothing;
 
 -- ----------------------------------------------------------------------------

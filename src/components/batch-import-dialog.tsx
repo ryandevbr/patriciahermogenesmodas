@@ -16,10 +16,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
-  QUICK_SIZES,
   STORE_CONFIG,
   getMaterialLabel,
-  isFashionNiche,
+  getQuickSizes,
+  isFootwearNiche,
+  supportsSizesNiche,
   toggleQuickSize,
 } from "@/config/store.config";
 import { DEFAULT_CATEGORIES, DEFAULT_MATERIALS, money, type Product } from "@/data/catalog";
@@ -60,7 +61,12 @@ function sleep(ms: number): Promise<void> {
 function fallbackProductName(filename: string): string {
   const withoutExt = filename.replace(/\.[^.]+$/, "").trim();
   const cleaned = withoutExt.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
-  return cleaned || (isFashionNiche() ? `Peça ${STORE_CONFIG.name}` : `Acessório ${STORE_CONFIG.name}`);
+  return (
+    cleaned ||
+    (STORE_CONFIG.niche === "acessorios"
+      ? `Acessório ${STORE_CONFIG.name}`
+      : `Peça ${STORE_CONFIG.name}`)
+  );
 }
 
 function matchCatalogOption(
@@ -89,7 +95,10 @@ export function BatchImportDialog({
   const [converting, setConverting] = useState<{ current: number; total: number } | null>(null);
   const [isRunning, setIsRunning] = useState<boolean>(false);
 
-  const isModa = isFashionNiche();
+  const isAcessorios = STORE_CONFIG.niche === "acessorios";
+  const isCalcados = isFootwearNiche();
+  const showSizes = supportsSizesNiche();
+  const quickSizes = getQuickSizes();
   const materialLabel = getMaterialLabel();
 
   const itemsRef = useRef<BatchItem[]>([]);
@@ -239,11 +248,11 @@ export function BatchImportDialog({
     setIsRunning(true);
 
     const defaultCategory =
-      !isModa && categoryNames.includes("Brincos")
+      isAcessorios && categoryNames.includes("Brincos")
         ? "Brincos"
         : (categoryNames[0] ?? DEFAULT_CATEGORIES[0] ?? "");
     const defaultMaterial =
-      !isModa && materialNames.includes("Semijoia")
+      isAcessorios && materialNames.includes("Semijoia")
         ? "Semijoia"
         : (materialNames[0] ?? DEFAULT_MATERIALS[0] ?? "");
 
@@ -544,44 +553,49 @@ export function BatchImportDialog({
                 </label>
               </div>
 
-              <div className="space-y-2.5 rounded-lg border bg-muted/25 p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-foreground">Tamanhos do lote (opcional)</p>
-                  {selectedSizes.length > 0 && (
-                    <button
-                      type="button"
-                      className="text-[11px] font-medium text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
-                      onClick={() => setSelectedSizes([])}
-                    >
-                      Limpar ({selectedSizes.length})
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Tamanhos do lote">
-                  {QUICK_SIZES.map((size) => {
-                    const selected = selectedSizes.includes(size);
-                    return (
+              {showSizes && (
+                <div className="space-y-2.5 rounded-lg border bg-muted/25 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-foreground">
+                      Tamanhos do lote (opcional)
+                    </p>
+                    {selectedSizes.length > 0 && (
                       <button
-                        key={size}
                         type="button"
-                        aria-pressed={selected}
-                        onClick={() => setSelectedSizes((prev) => toggleQuickSize(prev, size))}
-                        className={`min-h-8 min-w-10 rounded-md border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                          selected
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-border bg-background text-foreground hover:border-primary/60 hover:text-primary"
-                        }`}
+                        className="text-[11px] font-medium text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
+                        onClick={() => setSelectedSizes([])}
                       >
-                        {size}
+                        Limpar ({selectedSizes.length})
                       </button>
-                    );
-                  })}
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="Tamanhos do lote">
+                    {quickSizes.map((size) => {
+                      const selected = selectedSizes.includes(size);
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => setSelectedSizes((prev) => toggleQuickSize(prev, size))}
+                          className={`min-h-8 min-w-10 rounded-md border px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                            selected
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-background text-foreground hover:border-primary/60 hover:text-primary"
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    {isCalcados
+                      ? "A mesma grade (numeração 34–44 ou vestuário) será aplicada a todas as peças desta fila. Deixe vazio para acessórios sem tamanho."
+                      : "A mesma grade selecionada será aplicada a todas as peças desta fila. Deixe vazio para itens sem tamanho."}
+                  </p>
                 </div>
-                <p className="text-[11px] text-muted-foreground">
-                  A mesma grade selecionada será aplicada a todas as peças desta fila. Deixe vazio
-                  para itens sem tamanho.
-                </p>
-              </div>
+              )}
 
               <label className="flex items-center gap-2.5 rounded-lg border bg-muted/35 px-3.5 py-3 text-xs text-foreground cursor-pointer">
                 <input

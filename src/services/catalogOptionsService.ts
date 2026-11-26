@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getMaterialLabel, getMaterialLabelPlural } from "@/config/store.config";
-import { DEFAULT_CATEGORIES, DEFAULT_MATERIALS } from "@/data/catalog";
+import {
+  NICHE_CATALOG_DEFAULTS,
+  STORE_CONFIG,
+  getMaterialLabel,
+  getMaterialLabelPlural,
+  type StoreNiche,
+} from "@/config/store.config";
 import { isSupabaseConfigured, requireSupabase, supabase } from "@/lib/supabase";
 
 export type CatalogOptionType = "category" | "material";
@@ -23,16 +28,17 @@ export function optionLookupKey(name: string): string {
   return normalizeOptionName(name).toLocaleLowerCase("pt-BR");
 }
 
-function buildDefaultOptions(): CatalogOption[] {
+function buildDefaultOptions(niche: StoreNiche = STORE_CONFIG.niche): CatalogOption[] {
   const now = new Date(0).toISOString();
+  const defaults = NICHE_CATALOG_DEFAULTS[niche];
   return [
-    ...DEFAULT_CATEGORIES.map((name, index) => ({
+    ...defaults.categories.map((name, index) => ({
       id: `default-category-${index + 1}`,
       type: "category" as const,
       name,
       created_at: now,
     })),
-    ...DEFAULT_MATERIALS.map((name, index) => ({
+    ...defaults.materials.map((name, index) => ({
       id: `default-material-${index + 1}`,
       type: "material" as const,
       name,
@@ -213,6 +219,50 @@ export async function deleteCatalogOption(id: string): Promise<void> {
   notifyOptionsChanged();
 }
 
+export async function resetCatalogOptionsToDefaults(
+  niche: StoreNiche = STORE_CONFIG.niche,
+): Promise<CatalogOption[]> {
+  const defaults = buildDefaultOptions(niche);
+  if (!isSupabaseConfigured || !supabase) {
+    saveLocalCatalogOptions(defaults);
+    return defaults;
+  }
+
+  const client = requireSupabase();
+  const current = await listCatalogOptions();
+  const desiredKeys = new Set(defaults.map((item) => `${item.type}:${optionLookupKey(item.name)}`));
+  const existingKeys = new Set(current.map((item) => `${item.type}:${optionLookupKey(item.name)}`));
+
+  const idsToDelete = current
+    .filter((item) => !desiredKeys.has(`${item.type}:${optionLookupKey(item.name)}`))
+    .map((item) => item.id);
+
+  if (idsToDelete.length > 0) {
+    const { error: deleteError } = await client
+      .from("catalog_options")
+      .delete()
+      .in("id", idsToDelete);
+    if (deleteError) {
+      throw new Error(`Erro ao limpar opções antigas: ${deleteError.message}`);
+    }
+  }
+
+  const toInsert = defaults
+    .filter((item) => !existingKeys.has(`${item.type}:${optionLookupKey(item.name)}`))
+    .map((item) => ({ type: item.type, name: item.name }));
+
+  if (toInsert.length > 0) {
+    const { error: insertError } = await client.from("catalog_options").insert(toInsert);
+    if (insertError) {
+      throw new Error(`Erro ao restaurar opções padrão: ${insertError.message}`);
+    }
+  }
+
+  const updated = await listCatalogOptions();
+  notifyOptionsChanged();
+  return updated;
+}
+
 export function useCatalogOptions(options?: { enabled?: boolean }) {
   const enabled = options?.enabled ?? true;
   const [items, setItems] = useState<CatalogOption[]>(() =>
@@ -276,6 +326,12 @@ export function useCatalogOptions(options?: { enabled?: boolean }) {
     setItems((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
+  const resetOptions = useCallback(async (niche: StoreNiche = STORE_CONFIG.niche) => {
+    const updated = await resetCatalogOptionsToDefaults(niche);
+    setItems(updated);
+    return updated;
+  }, []);
+
   return {
     options: items,
     categories,
@@ -287,5 +343,6 @@ export function useCatalogOptions(options?: { enabled?: boolean }) {
     refresh,
     addOption,
     removeOption,
+    resetOptions,
   };
 }

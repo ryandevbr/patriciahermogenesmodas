@@ -10,19 +10,13 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "sonner";
-import {
-  STORE_CONFIG,
-  applyStoreTheme,
-  buildRootThemeCss,
-  isFashionNiche,
-} from "@/config/store.config";
+import { STORE_CONFIG, applyStoreTheme, buildRootThemeCss } from "@/config/store.config";
 
 import appCss from "../styles.css?url";
 
-const defaultMetaTitle = `${STORE_CONFIG.name} — ${
-  isFashionNiche() ? "Moda Feminina" : "Acessórios & Semijoias"
-}`;
-const defaultMetaDescription = STORE_CONFIG.hero.subtitle;
+const defaultMetaTitle = `${STORE_CONFIG.name} | Calçados Femininos e Masculinos, Roupas e Acessórios`;
+const defaultMetaDescription =
+  "Calçados femininos e masculinos, moda feminina e acessórios selecionados. Monte sua sacola online e finalize seu pedido direto pelo WhatsApp!";
 
 function NotFoundComponent() {
   return (

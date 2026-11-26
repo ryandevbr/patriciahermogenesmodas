@@ -32,6 +32,7 @@ import {
   getWhatsappUrl,
   hasActivePhysicalStore,
   isFashionNiche,
+  isFootwearNiche,
 } from "@/config/store.config";
 import { useStore } from "@/services/storeService";
 import {
@@ -97,6 +98,8 @@ export function Storefront() {
   const [slide, setSlide] = useState(0);
 
   const isModa = isFashionNiche();
+  const isCalcados = isFootwearNiche();
+  const isAcessorios = STORE_CONFIG.niche === "acessorios";
   const materialLabel = getMaterialLabel();
   const physicalStore = STORE_CONFIG.physicalStore;
   const hasPhysicalStore = hasActivePhysicalStore();
@@ -291,39 +294,61 @@ export function Storefront() {
     window.open(getWhatsappUrl(lines.join("\n")), "_blank", "noopener,noreferrer");
   };
 
-  const careItems = isModa
+  const careItems = isCalcados
     ? [
         [
-          "Como cuidar das suas peças?",
-          "Prefira lavagem delicada à mão ou ciclo suave com sabão neutro e seque à sombra para preservar o caimento e a cor.",
+          "Como cuidar dos seus calçados e peças?",
+          "Limpe calçados com pano macio levemente umedecido e seque à sombra. Para camurça ou nobuck, use escova macia seca; para roupas, prefira lavagem delicada.",
         ],
         [
-          "Dúvidas sobre tamanhos e caimento?",
-          "Consulte a grade disponível em cada peça ou chame nossa equipe no WhatsApp para orientação personalizada.",
+          "Dúvidas sobre numeração e tamanhos?",
+          "Consulte as numerações (34 ao 44) e tamanhos disponíveis em cada item ou chame nossa equipe no WhatsApp para orientação personalizada.",
         ],
         [
           "Trocas e devoluções",
           "Consulte as condições e prazos diretamente em nosso atendimento pelo WhatsApp.",
         ],
       ]
-    : [
-        [
-          "Como cuidar da Prata 925?",
-          "Limpe com flanela macia e guarde em local seco, separada de outras peças.",
-        ],
-        [
-          "Como cuidar das Semijoias?",
-          "Evite perfumes, produtos químicos, banho e piscina. Guarde cada peça individualmente.",
-        ],
-        [
-          "Sobre a garantia",
-          "Consulte as condições e os prazos de cada peça em nosso atendimento pelo WhatsApp.",
-        ],
-      ];
+    : isModa
+      ? [
+          [
+            "Como cuidar das suas peças?",
+            "Prefira lavagem delicada à mão ou ciclo suave com sabão neutro e seque à sombra para preservar o caimento e a cor.",
+          ],
+          [
+            "Dúvidas sobre tamanhos e caimento?",
+            "Consulte a grade disponível em cada peça ou chame nossa equipe no WhatsApp para orientação personalizada.",
+          ],
+          [
+            "Trocas e devoluções",
+            "Consulte as condições e prazos diretamente em nosso atendimento pelo WhatsApp.",
+          ],
+        ]
+      : [
+          [
+            "Como cuidar da Prata 925?",
+            "Limpe com flanela macia e guarde em local seco, separada de outras peças.",
+          ],
+          [
+            "Como cuidar das Semijoias?",
+            "Evite perfumes, produtos químicos, banho e piscina. Guarde cada peça individualmente.",
+          ],
+          [
+            "Sobre a garantia",
+            "Consulte as condições e os prazos de cada peça em nosso atendimento pelo WhatsApp.",
+          ],
+        ];
 
   const trustHighlights: Array<[typeof Truck, string]> = [
     [Truck, "Para todo o Brasil"],
-    [Sparkles, isModa ? "Moda Feminina selecionada" : "Prata 925 & Semijoias"],
+    [
+      Sparkles,
+      isCalcados
+        ? "Calçados, Moda & Acessórios"
+        : isModa
+          ? "Moda, Calçados & Acessórios"
+          : "Prata 925 & Semijoias",
+    ],
     hasPhysicalStore && physicalStore
       ? [MapPin, physicalStore.title]
       : [Heart, "Curadoria feita com carinho"],
@@ -332,7 +357,11 @@ export function Storefront() {
 
   const aboutTitle =
     STORE_CONFIG.aboutTitle ??
-    (isModa ? "Mais que moda, um pouco de você." : "Mais que acessórios, um pouco de você.");
+    (isCalcados
+      ? "Estilo e conforto para acompanhar cada passo."
+      : isModa
+        ? "Mais que moda, um pouco de você."
+        : "Mais que acessórios, um pouco de você.");
   const aboutText =
     STORE_CONFIG.aboutText ??
     "Nossa curadoria reúne estilo, qualidade e atendimento personalizado com envio para todo o Brasil.";
@@ -518,12 +547,18 @@ export function Storefront() {
           <div className="text-center">
             <p className="eyebrow text-primary mb-3">Encontre seu próximo favorito</p>
             <h2 className="section-title">
-              {isModa ? "Looks para chamar de seus" : "Um brilho para chamar de seu"}
+              {isCalcados
+                ? "Conforto e estilo para cada passo"
+                : isModa
+                  ? "Looks para chamar de seus"
+                  : "Um brilho para chamar de seu"}
             </h2>
             <p className="text-sm text-muted-foreground mt-3">
-              {isModa
-                ? "Modelagens atemporais, conforto e estilo em cada detalhe."
-                : "Pequenos detalhes. Grandes encantos."}
+              {isCalcados
+                ? "Calçados femininos e masculinos, looks e acessórios escolhidos nos mínimos detalhes."
+                : isModa
+                  ? "Modelagens atemporais, conforto e estilo em cada detalhe."
+                  : "Pequenos detalhes. Grandes encantos."}
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-2 mt-8">
@@ -766,7 +801,7 @@ export function Storefront() {
               <div>
                 <ShieldCheck size={21} className="text-primary mb-3" />
                 <h3 className="text-xl text-foreground">
-                  {isModa ? "Cuidados e atendimento" : "Cuidados e garantia"}
+                  {isAcessorios ? "Cuidados e garantia" : "Cuidados e atendimento"}
                 </h3>
                 {careItems.map(([question, answer]) => (
                   <details key={question} className="border-b py-3">
@@ -1016,9 +1051,9 @@ export function Storefront() {
             Sua sacola <span className="text-primary">({count})</span>
           </DialogTitle>
           <DialogDescription className="text-xs mt-2">
-            {isModa
-              ? "Suas escolhas favoritas prontas para finalizar."
-              : "Um brilho especial está a caminho."}
+            {isAcessorios
+              ? "Um brilho especial está a caminho."
+              : "Suas escolhas favoritas prontas para finalizar."}
           </DialogDescription>
           <div className="flex-1 overflow-y-auto min-h-0 py-5">
             {!cart.length ? (

@@ -395,29 +395,52 @@ function matchAllowedOptionWithFallback(value: unknown, allowed: string[]): stri
 }
 
 function resolveNiche(raw: unknown): StoreNiche {
-  if (raw === "moda" || raw === "acessorios") return raw;
+  if (raw === "moda" || raw === "acessorios" || raw === "calcados") return raw;
   return STORE_CONFIG.niche;
 }
 
 function buildSystemPrompt(categories: string[], materials: string[], niche: StoreNiche): string {
-  if (niche === "moda") {
+  if (niche === "calcados") {
     return [
-      `Você é a especialista em curadoria de moda feminina e copywriting da loja brasileira '${STORE_CONFIG.name}'.`,
-      "Analise cuidadosamente a foto da peça de vestuário feminino e responda EXCLUSIVAMENTE com um objeto JSON válido em português do Brasil (pt-BR), sem markdown, sem comentários e sem texto extra.",
+      `Você é a especialista em curadoria de calçados femininos e masculinos, moda feminina e acessórios e copywriting da loja brasileira '${STORE_CONFIG.name}'.`,
+      "Analise cuidadosamente a foto do produto — que pode ser um calçado feminino, um calçado masculino, uma peça de moda feminina ou um acessório/bolsa — e responda EXCLUSIVAMENTE com um objeto JSON válido em português do Brasil (pt-BR), sem markdown, sem comentários e sem texto extra.",
       "",
-      "Diretrizes de Moda Feminina:",
-      "- Identifique a peça de vestuário feminino (ex.: Vestidos, Conjuntos, Blusas & Croppeds, Calças, Shorts & Saias, Macaquinhos & Macacões, Tricot & Inverno, Moda Praia) respeitando estritamente as categorias disponíveis.",
-      "- Preencha o campo 'material' com o tecido aparente da peça (ex.: Alfaiataria, Linho, Viscolinho, Algodão, Crepe, Canelado, Tricot, Jeans, Poliamida), respeitando estritamente as opções disponíveis.",
-      "- Gere uma descrição elegante, feminina e persuasiva focada em caimento, ocasião de uso e conforto.",
+      "Diretrizes de Calçados Femininos e Masculinos, Moda Feminina e Acessórios:",
+      "- Identifique corretamente se a foto mostra um calçado feminino ou masculino (ex.: Sandálias & Rasteiras, Saltos & Scarpins, Tênis Feminino, Tênis Masculino, Sapatos & Mocassins, Botas & Coturnos, Chinelos & Papetes), uma peça de roupa (Moda Feminina) ou um acessório/bolsa (Acessórios & Bolsas), respeitando estritamente as categorias disponíveis.",
+      "- Preencha o campo 'material' com o material ou tecido aparente da peça (ex.: Couro Legítimo, Couro Sintético, Napa, Camurça, Verniz, Nobuck, Lona / Knit para calçados e bolsas; Alfaiataria, Linho, Algodão, Jeans para vestuário), respeitando estritamente as opções disponíveis.",
+      "- Na descrição comercial (2 a 3 frases elegantes e persuasivas), destaque especialmente para calçados o acabamento aparente (couro, napa, verniz, camurça, nobuck ou knit), o conforto da palmilha, o tipo de solado ou salto (ex.: salto bloco, salto fino, anabela, flatform, solado tratorado ou esportivo) e as ocasiões de uso (trabalho, dia a dia, passeio ou eventos). Para roupas e acessórios, destaque caimento, acabamento e versatilidade na composição de looks.",
       "",
       "Schema JSON obrigatório:",
       "{",
-      '  "name": "string — nome comercial elegante, curto e atrativo em português (ex.: Vestido Midi Linho com Fenda Lateral), sem SKU, preço ou nome da loja",',
+      '  "name": "string — nome comercial elegante, curto e atrativo em português (ex.: Sandália Salto Bloco Napa Nude, Tênis Masculino Couro Casual Branco ou Vestido Midi Linho Natural), sem SKU, preço ou nome da loja",',
       `  "category": "string — EXATAMENTE uma opção de: ${categories.join(", ")}",`,
-      `  "material": "string — tecido aparente, EXATAMENTE uma opção de: ${materials.join(", ")}",`,
-      '  "description": "string — 2 a 3 frases elegantes, femininas e persuasivas focadas em caimento, ocasião de uso e conforto, SEM inventar medidas em cm ou composição percentual exata",',
+      `  "material": "string — material ou tecido aparente, EXATAMENTE uma opção de: ${materials.join(", ")}",`,
+      '  "description": "string — 2 a 3 frases elegantes e persuasivas destacando acabamento (couro, napa, verniz, camurça, etc.), conforto da palmilha, tipo de solado ou salto e ocasiões de uso (ou caimento e estilo para roupas e acessórios), SEM inventar medidas em cm, altura exata do salto em cm ou numeração específica",',
       '  "characteristics": [',
-      '    { "label": "string (ex.: Tecido, Modelagem, Caimento, Cor, Decote, Comprimento, Ocasião)", "value": "string — apenas atributos visíveis, sem inventar tamanhos numéricos" }',
+      '    { "label": "string (ex.: para calçados: Material, Acabamento, Palmilha, Solado, Salto, Bico, Fechamento, Cor, Ocasião; para roupas: Tecido, Modelagem, Caimento, Cor, Ocasião; para acessórios: Material, Acabamento, Cor, Estilo, Ocasião)", "value": "string — apenas atributos visíveis, sem inventar numeração ou medidas exatas" }',
+      "  ] // de 3 a 5 itens",
+      "}",
+    ].join("\n");
+  }
+
+  if (niche === "moda") {
+    return [
+      `Você é a especialista em curadoria de moda feminina, calçados e acessórios e copywriting da loja brasileira '${STORE_CONFIG.name}'.`,
+      "Analise cuidadosamente a foto do produto — que pode ser uma peça de vestuário feminino, um calçado feminino ou um acessório (bolsa, cinto, brinco, colar, pulseira, anel, óculos, etc.) — e responda EXCLUSIVAMENTE com um objeto JSON válido em português do Brasil (pt-BR), sem markdown, sem comentários e sem texto extra.",
+      "",
+      "Diretrizes de Moda Feminina, Calçados e Acessórios:",
+      "- Identifique corretamente se a imagem mostra uma peça de vestuário feminino (ex.: Vestidos, Conjuntos, Blusas & Croppeds, Calças, Shorts & Saias, Macaquinhos & Macacões), um calçado feminino (Calçados: sandálias, rasteiras, tênis, scarpins, mules, botas, sapatilhas) ou um acessório feminino (Acessórios: bolsas, cintos, bijuterias, semijoias, óculos), respeitando estritamente as categorias disponíveis.",
+      "- Preencha o campo 'material' com o tecido ou material aparente da peça (ex.: Alfaiataria, Linho, Viscolinho, Algodão, Crepe, Canelado, Jeans, Tricot para roupas; Couro Sintético para calçados, bolsas e cintos; Semijoia / Bijuteria para brincos, colares, pulseiras e anéis), respeitando estritamente as opções disponíveis.",
+      "- Gere uma descrição elegante, feminina e persuasiva focada em caimento, ocasião de uso e conforto (para roupas), design, conforto e versatilidade (para calçados) ou acabamento, charme e composição de looks (para acessórios).",
+      "",
+      "Schema JSON obrigatório:",
+      "{",
+      '  "name": "string — nome comercial elegante, curto e atrativo em português (ex.: Vestido Midi Linho com Fenda Lateral, Sandália Salto Bloco Nude ou Bolsa Tiracolo Matelassê), sem SKU, preço ou nome da loja",',
+      `  "category": "string — EXATAMENTE uma opção de: ${categories.join(", ")}",`,
+      `  "material": "string — tecido ou material aparente, EXATAMENTE uma opção de: ${materials.join(", ")}",`,
+      '  "description": "string — 2 a 3 frases elegantes, femininas e persuasivas focadas em caimento, ocasião de uso e conforto (ou design, conforto e versatilidade para calçados e acessórios), SEM inventar medidas em cm, altura exata do salto ou composição percentual exata",',
+      '  "characteristics": [',
+      '    { "label": "string (ex.: para roupas: Tecido, Modelagem, Caimento, Cor, Decote, Comprimento, Ocasião; para calçados: Material, Salto, Bico, Fechamento, Cor, Ocasião; para acessórios: Material, Acabamento, Cor, Estilo, Fecho, Ocasião)", "value": "string — apenas atributos visíveis, sem inventar tamanhos numéricos" }',
       "  ] // de 3 a 5 itens",
       "}",
     ].join("\n");
@@ -442,6 +465,7 @@ function buildSystemPrompt(categories: string[], materials: string[], niche: Sto
 
 function buildGeminiResponseSchema(categories: string[], materials: string[], niche: StoreNiche) {
   const isModa = niche === "moda";
+  const isCalcados = niche === "calcados";
   return {
     type: "OBJECT",
     properties: {
@@ -457,15 +481,19 @@ function buildGeminiResponseSchema(categories: string[], materials: string[], ni
       material: {
         type: "STRING",
         enum: materials,
-        description: isModa
-          ? "Tecido aparente exato escolhido dentre as opções disponíveis."
-          : "Material exato escolhido dentre as opções disponíveis.",
+        description: isCalcados
+          ? "Material ou tecido aparente exato escolhido dentre as opções disponíveis (ex.: couro, napa, camurça, verniz, nobuck, lona/knit ou tecido)."
+          : isModa
+            ? "Tecido ou material aparente exato escolhido dentre as opções disponíveis."
+            : "Material exato escolhido dentre as opções disponíveis.",
       },
       description: {
         type: "STRING",
-        description: isModa
-          ? "Descrição de 2 a 3 frases elegantes focadas em caimento, ocasião de uso e conforto, sem inventar medidas."
-          : "Descrição de 2 a 3 frases elegantes, femininas e persuasivas sem inventar medidas, peso ou garantia.",
+        description: isCalcados
+          ? "Descrição de 2 a 3 frases comerciais destacando acabamento (couro, napa, verniz, camurça, etc.), conforto da palmilha, tipo de solado ou salto e ocasiões de uso (ou caimento e estilo para roupas e acessórios), sem inventar medidas."
+          : isModa
+            ? "Descrição de 2 a 3 frases elegantes focadas em caimento, estilo, ocasião de uso e conforto (para roupas, calçados ou acessórios), sem inventar medidas."
+            : "Descrição de 2 a 3 frases elegantes, femininas e persuasivas sem inventar medidas, peso ou garantia.",
       },
       characteristics: {
         type: "ARRAY",
@@ -605,9 +633,11 @@ async function callOpenAiCompatibleVision(params: {
   }
 
   const userInstruction =
-    params.niche === "moda"
-      ? "Analise esta peça de vestuário feminino e retorne apenas o JSON preenchido."
-      : "Analise esta peça de acessório e retorne apenas o JSON preenchido.";
+    params.niche === "calcados"
+      ? "Analise este produto (calçado feminino, calçado masculino, peça de moda feminina ou acessório) e retorne apenas o JSON preenchido."
+      : params.niche === "moda"
+        ? "Analise este produto (vestuário feminino, calçado ou acessório) e retorne apenas o JSON preenchido."
+        : "Analise esta peça de acessório e retorne apenas o JSON preenchido.";
 
   let res: Response;
   try {
